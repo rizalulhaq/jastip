@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase-admin';
+import { createSupabaseAdmin } from '@/lib/supabase-admin';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { order_id, amount, status, payment_method, completed_at } = body;
+    const { order_id, status, completed_at } = body;
+    const supabaseAdmin = createSupabaseAdmin();
 
     const { data: order, error: fetchError } = await supabaseAdmin
       .from('orders')

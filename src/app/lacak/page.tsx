@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Order } from '@/types';
 
@@ -16,7 +16,7 @@ function getStepIndex(status: string): number {
   return idx >= 0 ? idx : -1;
 }
 
-export default function LacakPage() {
+function LacakContent() {
   const searchParams = useSearchParams();
   const [orderId, setOrderId] = useState(searchParams.get('orderId') || '');
   const [order, setOrder] = useState<Order | null>(null);
@@ -134,5 +134,20 @@ export default function LacakPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function LacakPage() {
+  return (
+    <Suspense fallback={
+      <div className="container mx-auto p-6 max-w-2xl text-center">
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-48 mx-auto mb-4" />
+          <div className="h-12 bg-gray-200 rounded mb-4" />
+        </div>
+      </div>
+    }>
+      <LacakContent />
+    </Suspense>
   );
 }

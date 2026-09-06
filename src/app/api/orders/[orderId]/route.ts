@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase-admin';
+import { createSupabaseAdmin } from '@/lib/supabase-admin';
 
 export async function GET(
   req: NextRequest,
@@ -7,6 +7,7 @@ export async function GET(
 ) {
   try {
     const { orderId } = await params;
+    const supabaseAdmin = createSupabaseAdmin();
     const { data, error } = await supabaseAdmin
       .from('orders')
       .select('order_id, customer_name, status, payment_status, updated_at')
