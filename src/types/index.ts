@@ -58,4 +58,6 @@ export interface CustomerData {
   noHP: string;
   alamat: string;
   catatan?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }

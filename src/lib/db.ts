@@ -46,6 +46,8 @@ function initDb(db: Database.Database) {
       customer_name TEXT NOT NULL,
       customer_phone TEXT NOT NULL,
       customer_address TEXT NOT NULL,
+      customer_lat REAL,
+      customer_lon REAL,
       notes TEXT,
       items TEXT NOT NULL,
       subtotal INTEGER NOT NULL,

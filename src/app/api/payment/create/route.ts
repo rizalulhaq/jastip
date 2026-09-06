@@ -15,14 +15,16 @@ export async function POST(req: NextRequest) {
     const payment = await pakasir.createPayment('qris', orderId, amount.total);
 
     db.prepare(`
-      INSERT INTO orders (id, order_id, customer_name, customer_phone, customer_address, notes, items, subtotal, jasa_jasprek, ongkir, total, total_payment, fee, status, payment_status, payment_method, payment_number, expired_at, warung)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO orders (id, order_id, customer_name, customer_phone, customer_address, customer_lat, customer_lon, notes, items, subtotal, jasa_jasprek, ongkir, total, total_payment, fee, status, payment_status, payment_method, payment_number, expired_at, warung)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       crypto.randomUUID(),
       orderId,
       customerData.nama,
       customerData.noHP,
       customerData.alamat,
+      customerData.latitude || null,
+      customerData.longitude || null,
       customerData.catatan || null,
       JSON.stringify(items),
       amount.subtotal,
