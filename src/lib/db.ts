@@ -40,6 +40,19 @@ function initDb(db: Database.Database) {
       updated_at TEXT DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS warung (
+      id TEXT PRIMARY KEY,
+      nama TEXT NOT NULL,
+      slug TEXT UNIQUE NOT NULL,
+      alamat TEXT,
+      no_hp TEXT,
+      jam_buka TEXT,
+      deskripsi TEXT,
+      aktif INTEGER DEFAULT 1,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS orders (
       id TEXT PRIMARY KEY,
       order_id TEXT UNIQUE NOT NULL,
