@@ -1,6 +1,8 @@
 import Link from 'next/link';
 
 export default function Footer() {
+  const adminPhone = process.env.NEXT_PUBLIC_ADMIN_PHONE || '628123456789';
+
   return (
     <footer className="bg-secondary text-white py-12">
       <div className="container mx-auto px-4">
@@ -21,7 +23,11 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-4">Kontak</h4>
             <ul className="space-y-2 text-gray-400">
-              <li>WhatsApp: 08123456789</li>
+              <li>
+                <a href={`https://wa.me/${adminPhone}`} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition">
+                  WhatsApp: {adminPhone}
+                </a>
+              </li>
               <li>UPN Veteran Jawa Timur</li>
             </ul>
           </div>
