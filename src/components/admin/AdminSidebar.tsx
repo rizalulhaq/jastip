@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 const menuItems = [
   { href: '/admin', label: 'Dashboard', icon: '📊' },
   { href: '/admin/orders', label: 'Pesanan', icon: '📋' },
-  { href: '/admin/menu', label: 'Menu', icon: '🍽️' },
+  { href: '/admin/products', label: 'Kelola Menu', icon: '🍽️' },
+  { href: '/admin/ongkir', label: 'Kelola Ongkir', icon: '🚗' },
   { href: '/admin/warung', label: 'Warung', icon: '🏪' },
   { href: '/admin/reports', label: 'Laporan', icon: '📈' },
   { href: '/admin/settings', label: 'Pengaturan', icon: '⚙️' },
