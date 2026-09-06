@@ -55,6 +55,12 @@ export default function AdminOrderDetailPage() {
     }
   }
 
+  const orderAny = order as any;
+  const hasLocation = orderAny.customer_lat && orderAny.customer_lon;
+  const googleMapsUrl = hasLocation
+    ? `https://www.google.com/maps?q=${orderAny.customer_lat},${orderAny.customer_lon}`
+    : null;
+
   const statusFlow = ['diterima', 'dimasak', 'diantar', 'selesai'];
 
   if (loading) {
@@ -122,6 +128,20 @@ export default function AdminOrderDetailPage() {
                   <div className="md:col-span-2">
                     <p className="text-sm text-gray-500">Alamat</p>
                     <p>{order.customer_address}</p>
+                    {googleMapsUrl && (
+                      <a
+                        href={googleMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 mt-2 px-3 py-1.5 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 transition"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        Buka di Google Maps
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>

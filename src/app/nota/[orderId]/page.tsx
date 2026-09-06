@@ -49,6 +49,12 @@ export default function NotaPage() {
     );
   }
 
+  const orderAny = order as any;
+  const hasLocation = orderAny.customer_lat && orderAny.customer_lon;
+  const googleMapsUrl = hasLocation
+    ? `https://www.google.com/maps?q=${orderAny.customer_lat},${orderAny.customer_lon}`
+    : null;
+
   return (
     <div className="container mx-auto p-6 max-w-md">
       <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
@@ -97,11 +103,32 @@ export default function NotaPage() {
             <span className="text-gray-600">Jasa Jasprek</span>
             <span>{formatCurrency(order.jasa_jasprek)}</span>
           </div>
+          <div className="flex justify-between">
+            <span className="text-gray-600">Ongkir</span>
+            <span>{order.ongkir === 0 ? 'GRATIS' : formatCurrency(order.ongkir)}</span>
+          </div>
           <div className="flex justify-between font-bold text-lg pt-2 border-t">
             <span>Total</span>
             <span className="text-primary">{formatCurrency(order.total)}</span>
           </div>
         </div>
+
+        {googleMapsUrl && (
+          <div className="mt-4 pt-4 border-t">
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full py-2 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Lihat Lokasi di Maps
+            </a>
+          </div>
+        )}
       </div>
 
       <div className="mt-6 text-center space-y-3">
