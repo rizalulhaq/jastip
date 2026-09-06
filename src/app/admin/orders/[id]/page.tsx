@@ -55,14 +55,6 @@ export default function AdminOrderDetailPage() {
     }
   }
 
-  const orderAny = order as any;
-  const hasLocation = orderAny.customer_lat && orderAny.customer_lon;
-  const googleMapsUrl = hasLocation
-    ? `https://www.google.com/maps?q=${orderAny.customer_lat},${orderAny.customer_lon}`
-    : null;
-
-  const statusFlow = ['diterima', 'dimasak', 'diantar', 'selesai'];
-
   if (loading) {
     return (
       <AdminGuard>
@@ -91,6 +83,14 @@ export default function AdminOrderDetailPage() {
       </AdminGuard>
     );
   }
+
+  const orderAny = order as any;
+  const hasLocation = orderAny.customer_lat && orderAny.customer_lon;
+  const googleMapsUrl = hasLocation
+    ? `https://www.google.com/maps?q=${orderAny.customer_lat},${orderAny.customer_lon}`
+    : null;
+
+  const statusFlow = ['diterima', 'dimasak', 'diantar', 'selesai'];
 
   return (
     <AdminGuard>
