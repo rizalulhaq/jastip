@@ -39,6 +39,7 @@ export function formatCurrency(amount: number): string {
 export function generateOrderId(): string {
   const now = new Date();
   const date = now.toISOString().slice(0, 10).replace(/-/g, '');
-  const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-  return `JSP-${date}-${random}`;
+  const time = now.toTimeString().slice(0, 8).replace(/:/g, '');
+  const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  return `JSP-${date}-${time.slice(0, 4)}${random}`;
 }

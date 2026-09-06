@@ -255,31 +255,39 @@ export default function CheckoutPage() {
               <p className="text-gray-500">Memuat data ongkir...</p>
             ) : (
               <div className="space-y-2">
-                {ongkirList.map((ongkir) => (
-                  <label
-                    key={ongkir.id}
-                    className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer transition ${
-                      selectedOngkir?.id === ongkir.id
-                        ? 'border-primary bg-primary/5'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="ongkir"
-                        checked={selectedOngkir?.id === ongkir.id}
-                        onChange={() => setSelectedOngkir(ongkir)}
-                        className="text-primary"
-                      />
-                      <div>
-                        <p className="font-medium">{ongkir.nama}</p>
-                        <p className="text-sm text-gray-500">{ongkir.jarak_min}-{ongkir.jarak_max} km</p>
+                {ongkirList.map((ongkir) => {
+                  const inRange = jarak !== null && jarak >= ongkir.jarak_min && jarak < ongkir.jarak_max;
+                  const disabled = jarak !== null && !inRange;
+
+                  return (
+                    <label
+                      key={ongkir.id}
+                      className={`flex items-center justify-between p-3 border rounded-lg transition ${
+                        disabled
+                          ? 'border-gray-100 bg-gray-50 opacity-50 cursor-not-allowed'
+                          : selectedOngkir?.id === ongkir.id
+                            ? 'border-primary bg-primary/5 cursor-pointer'
+                            : 'border-gray-200 hover:border-gray-300 cursor-pointer'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="ongkir"
+                          checked={selectedOngkir?.id === ongkir.id}
+                          onChange={() => !disabled && setSelectedOngkir(ongkir)}
+                          disabled={disabled}
+                          className="text-primary"
+                        />
+                        <div>
+                          <p className="font-medium">{ongkir.nama}</p>
+                          <p className="text-sm text-gray-500">{ongkir.jarak_min}-{ongkir.jarak_max} km</p>
+                        </div>
                       </div>
-                    </div>
-                    <span className="font-semibold">{ongkir.biaya === 0 ? 'GRATIS' : formatCurrency(ongkir.biaya)}</span>
-                  </label>
-                ))}
+                      <span className="font-semibold">{ongkir.biaya === 0 ? 'GRATIS' : formatCurrency(ongkir.biaya)}</span>
+                    </label>
+                  );
+                })}
               </div>
             )}
           </div>
