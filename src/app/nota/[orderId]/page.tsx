@@ -132,6 +132,11 @@ export default function NotaPage() {
       </div>
 
       <div className="mt-6 text-center space-y-3">
+        <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <p className="text-sm text-yellow-700 font-medium">
+            💾 Simpan atau screenshot nota ini sebagai bukti pembayaran
+          </p>
+        </div>
         <Link
           href={`/lacak?orderId=${order.order_id}`}
           className="block w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary-dark transition"
