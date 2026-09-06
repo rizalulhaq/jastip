@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseAdmin } from '@/lib/supabase-admin';
+import { getDb } from '@/lib/db';
 
 export async function GET(
   req: NextRequest,
@@ -7,31 +7,21 @@ export async function GET(
 ) {
   try {
     const { orderId } = await params;
-    const supabaseAdmin = createSupabaseAdmin();
-    const { data, error } = await supabaseAdmin
-      .from('orders')
-      .select('*')
-      .eq('order_id', orderId)
-      .single();
+    const db = getDb();
+    const order = db.prepare('SELECT * FROM orders WHERE order_id = ?').get(orderId) as any;
 
-    if (error || !data) {
-      return NextResponse.json(
-        { success: false, error: 'Order not found' },
-        { status: 404 }
-      );
+    if (!order) {
+      return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
     }
 
     return NextResponse.json({
       success: true,
-      orderId: data.order_id,
-      status: data.payment_status,
-      totalPayment: data.total,
-      order: data,
+      orderId: order.order_id,
+      status: order.payment_status,
+      totalPayment: order.total,
+      order: { ...order, items: JSON.parse(order.items) },
     });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Failed to fetch payment' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: 'Failed to fetch payment' }, { status: 500 });
   }
 }

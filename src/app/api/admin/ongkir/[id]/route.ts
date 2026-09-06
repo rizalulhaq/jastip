@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseAdmin } from '@/lib/supabase-admin';
+import { getDb } from '@/lib/db';
 
 export async function PUT(
   req: NextRequest,
@@ -8,21 +8,13 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await req.json();
-    const supabase = createSupabaseAdmin();
+    const db = getDb();
 
-    const { error } = await supabase
-      .from('ongkir')
-      .update({
-        nama: body.nama,
-        jarak_min: body.jarak_min,
-        jarak_max: body.jarak_max,
-        biaya: body.biaya,
-        aktif: body.aktif,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', id);
+    db.prepare(`
+      UPDATE ongkir SET nama = ?, jarak_min = ?, jarak_max = ?, biaya = ?, aktif = ?, updated_at = datetime('now')
+      WHERE id = ?
+    `).run(body.nama, body.jarak_min, body.jarak_max, body.biaya, body.aktif ? 1 : 0, id);
 
-    if (error) throw error;
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ success: false }, { status: 500 });
@@ -35,14 +27,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const supabase = createSupabaseAdmin();
-
-    const { error } = await supabase
-      .from('ongkir')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
+    const db = getDb();
+    db.prepare('DELETE FROM ongkir WHERE id = ?').run(id);
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ success: false }, { status: 500 });

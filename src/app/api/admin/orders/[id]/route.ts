@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseAdmin } from '@/lib/supabase-admin';
+import { getDb } from '@/lib/db';
 
 export async function GET(
   req: NextRequest,
@@ -7,18 +7,14 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const supabaseAdmin = createSupabaseAdmin();
-    const { data, error } = await supabaseAdmin
-      .from('orders')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const db = getDb();
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as any;
 
-    if (error || !data) {
+    if (!order) {
       return NextResponse.json({ success: false });
     }
 
-    return NextResponse.json({ success: true, order: data });
+    return NextResponse.json({ success: true, order: { ...order, items: JSON.parse(order.items) } });
   } catch (error) {
     return NextResponse.json({ success: false });
   }
@@ -31,14 +27,9 @@ export async function PATCH(
   try {
     const { id } = await params;
     const { status } = await req.json();
-    const supabaseAdmin = createSupabaseAdmin();
+    const db = getDb();
 
-    const { error } = await supabaseAdmin
-      .from('orders')
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq('id', id);
-
-    if (error) throw error;
+    db.prepare("UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?").run(status, id);
 
     return NextResponse.json({ success: true });
   } catch (error) {

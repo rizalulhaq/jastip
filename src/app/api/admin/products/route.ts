@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseAdmin } from '@/lib/supabase-admin';
+import { getDb } from '@/lib/db';
+import { randomUUID } from 'crypto';
 
 export async function GET() {
   try {
-    const supabase = createSupabaseAdmin();
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return NextResponse.json({ success: true, products: data });
+    const db = getDb();
+    const products = db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
+    return NextResponse.json({ success: true, products });
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Failed to fetch products' }, { status: 500 });
   }
@@ -19,24 +15,16 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const supabase = createSupabaseAdmin();
+    const db = getDb();
+    const id = randomUUID();
 
-    const { data, error } = await supabase
-      .from('products')
-      .insert({
-        nama: body.nama,
-        deskripsi: body.deskripsi,
-        harga: body.harga,
-        kategori: body.kategori,
-        warung: body.warung,
-        foto: body.foto || null,
-        tersedia: body.tersedia ?? true,
-      })
-      .select()
-      .single();
+    db.prepare(`
+      INSERT INTO products (id, nama, deskripsi, harga, kategori, warung, foto, tersedia)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, body.nama, body.deskripsi, body.harga, body.kategori, body.warung, body.foto || null, body.tersedia ? 1 : 0);
 
-    if (error) throw error;
-    return NextResponse.json({ success: true, product: data });
+    const product = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+    return NextResponse.json({ success: true, product });
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Failed to create product' }, { status: 500 });
   }

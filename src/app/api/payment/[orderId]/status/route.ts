@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseAdmin } from '@/lib/supabase-admin';
+import { getDb } from '@/lib/db';
 
 export async function GET(
   req: NextRequest,
@@ -7,21 +7,14 @@ export async function GET(
 ) {
   try {
     const { orderId } = await params;
-    const supabaseAdmin = createSupabaseAdmin();
-    const { data, error } = await supabaseAdmin
-      .from('orders')
-      .select('payment_status')
-      .eq('order_id', orderId)
-      .single();
+    const db = getDb();
+    const order = db.prepare('SELECT payment_status FROM orders WHERE order_id = ?').get(orderId) as any;
 
-    if (error || !data) {
+    if (!order) {
       return NextResponse.json({ success: false, status: 'not_found' });
     }
 
-    return NextResponse.json({
-      success: true,
-      status: data.payment_status,
-    });
+    return NextResponse.json({ success: true, status: order.payment_status });
   } catch (error) {
     return NextResponse.json({ success: false, status: 'error' });
   }

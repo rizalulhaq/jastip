@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseAdmin } from '@/lib/supabase-admin';
+import { getDb } from '@/lib/db';
 
 export async function GET(
   req: NextRequest,
@@ -7,17 +7,13 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const supabase = createSupabaseAdmin();
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const db = getDb();
+    const product = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
 
-    if (error || !data) {
+    if (!product) {
       return NextResponse.json({ success: false }, { status: 404 });
     }
-    return NextResponse.json({ success: true, product: data });
+    return NextResponse.json({ success: true, product });
   } catch (error) {
     return NextResponse.json({ success: false }, { status: 500 });
   }
@@ -30,23 +26,13 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await req.json();
-    const supabase = createSupabaseAdmin();
+    const db = getDb();
 
-    const { error } = await supabase
-      .from('products')
-      .update({
-        nama: body.nama,
-        deskripsi: body.deskripsi,
-        harga: body.harga,
-        kategori: body.kategori,
-        warung: body.warung,
-        foto: body.foto || null,
-        tersedia: body.tersedia,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', id);
+    db.prepare(`
+      UPDATE products SET nama = ?, deskripsi = ?, harga = ?, kategori = ?, warung = ?, foto = ?, tersedia = ?, updated_at = datetime('now')
+      WHERE id = ?
+    `).run(body.nama, body.deskripsi, body.harga, body.kategori, body.warung, body.foto || null, body.tersedia ? 1 : 0, id);
 
-    if (error) throw error;
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ success: false }, { status: 500 });
@@ -59,14 +45,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const supabase = createSupabaseAdmin();
-
-    const { error } = await supabase
-      .from('products')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
+    const db = getDb();
+    db.prepare('DELETE FROM products WHERE id = ?').run(id);
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ success: false }, { status: 500 });
