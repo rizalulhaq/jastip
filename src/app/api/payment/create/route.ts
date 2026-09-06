@@ -1,14 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
+import { Pakasir } from 'pakasir-sdk';
+
+const pakasir = new Pakasir({
+  slug: 'pesenanmu',
+  apikey: process.env.PAKASIR_API_KEY || 'KTCwijRNATgzdPiNmPJnrIWCP0LCSbMA',
+});
 
 export async function POST(req: NextRequest) {
   try {
     const { orderId, amount, items, customerData } = await req.json();
     const db = getDb();
 
+    const payment = await pakasir.createPayment('qris', orderId, amount.total);
+
     db.prepare(`
-      INSERT INTO orders (id, order_id, customer_name, customer_phone, customer_address, notes, items, subtotal, jasa_jasprek, ongkir, total, status, payment_status, payment_method, warung)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO orders (id, order_id, customer_name, customer_phone, customer_address, notes, items, subtotal, jasa_jasprek, ongkir, total, status, payment_status, payment_method, payment_number, warung)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       crypto.randomUUID(),
       orderId,
@@ -24,16 +32,17 @@ export async function POST(req: NextRequest) {
       'pending',
       'pending',
       'qris',
+      payment.payment_number,
       items[0]?.warung || 'geprek-bu-choy'
     );
 
     return NextResponse.json({
       success: true,
       orderId,
-      qrString: `https://app.pakasir.com/pay/pesenanmu/${orderId}`,
-      totalPayment: amount.total,
-      fee: Math.round(amount.total * 0.007),
-      expiredAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      qrString: payment.payment_number,
+      totalPayment: payment.total_payment,
+      fee: payment.fee,
+      expiredAt: payment.expired_at,
     });
   } catch (error) {
     console.error('Payment creation error:', error);

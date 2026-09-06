@@ -12,6 +12,7 @@ export default function PaymentPage() {
   const [expiredAt, setExpiredAt] = useState<Date | null>(null);
   const [timeLeft, setTimeLeft] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchPaymentDetails();
@@ -27,15 +28,20 @@ export default function PaymentPage() {
       if (data.success) {
         setTotalPayment(data.totalPayment);
 
-        const qr = await QRCode.toDataURL(
-          `https://app.pakasir.com/pay/jasprek/${orderId}`,
-          { width: 300, margin: 2 }
-        );
-        setQrImage(qr);
-        setExpiredAt(new Date(Date.now() + 30 * 60 * 1000));
+        if (data.qrString) {
+          const qr = await QRCode.toDataURL(data.qrString, { width: 300, margin: 2 });
+          setQrImage(qr);
+        }
+
+        if (data.expiredAt) {
+          setExpiredAt(new Date(data.expiredAt));
+        }
+      } else {
+        setError(data.error || 'Gagal memuat pembayaran');
       }
     } catch (error) {
       console.error('Failed to fetch payment:', error);
+      setError('Gagal memuat pembayaran');
     } finally {
       setLoading(false);
     }
@@ -45,7 +51,7 @@ export default function PaymentPage() {
     try {
       const res = await fetch(`/api/payment/${orderId}/status`);
       const data = await res.json();
-      if (data.status === 'paid') {
+      if (data.status === 'completed' || data.status === 'paid') {
         router.push(`/nota/${orderId}`);
       }
     } catch (error) {
@@ -76,6 +82,21 @@ export default function PaymentPage() {
           <div className="h-8 bg-gray-200 rounded w-48 mx-auto mb-4" />
           <div className="h-96 bg-gray-200 rounded-lg" />
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto p-6 max-w-md text-center">
+        <h1 className="text-2xl font-bold mb-4 text-red-500">Gagal Memuat Pembayaran</h1>
+        <p className="text-gray-600 mb-4">{error}</p>
+        <button
+          onClick={() => router.push('/menu')}
+          className="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-dark transition"
+        >
+          Kembali ke Menu
+        </button>
       </div>
     );
   }
