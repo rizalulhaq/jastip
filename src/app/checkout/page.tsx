@@ -37,6 +37,16 @@ export default function CheckoutPage() {
     fetchOngkir();
   }, []);
 
+  useEffect(() => {
+    if (jarak !== null && ongkirList.length > 0) {
+      const ongkir = getOngkirByDistance(jarak, ongkirList);
+      if (ongkir) {
+        const found = ongkirList.find(o => o.nama === ongkir.nama);
+        if (found) setSelectedOngkir(found);
+      }
+    }
+  }, [jarak, ongkirList]);
+
   async function fetchOngkir() {
     try {
       const res = await fetch('/api/admin/ongkir');
@@ -69,13 +79,6 @@ export default function CheckoutPage() {
         // Hitung jarak dari base
         const dist = calculateDistance(BASE_LOCATION.lat, BASE_LOCATION.lon, latitude, longitude);
         setJarak(dist);
-
-        // Auto select ongkir berdasarkan jarak
-        const ongkir = getOngkirByDistance(dist, ongkirList);
-        if (ongkir) {
-          const found = ongkirList.find(o => o.nama === ongkir.nama);
-          if (found) setSelectedOngkir(found);
-        }
 
         // Reverse geocoding untuk auto-fill alamat
         try {
