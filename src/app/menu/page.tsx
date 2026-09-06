@@ -1,38 +1,49 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import MenuCard from '@/components/menu/MenuCard';
 import MenuFilter from '@/components/menu/MenuFilter';
 import { CartItem } from '@/types';
 
-const MOCK_MENU = [
-  { id: '1', nama: 'Geprek Original', deskripsi: 'Ayam geprek dengan sambal bawang', harga: 15000, kategori: 'original', warung: 'geprek-bu-choy', tersedia: true },
-  { id: '2', nama: 'Geprek Keju', deskripsi: 'Ayam geprek dengan keju mozarella', harga: 18000, kategori: 'keju', warung: 'geprek-bu-choy', tersedia: true },
-  { id: '3', nama: 'Geprek Sambal Matah', deskripsi: 'Ayam geprek dengan sambal matah segar', harga: 16000, kategori: 'sambal-matah', warung: 'geprek-bu-rara', tersedia: true },
-  { id: '4', nama: 'Paket Hemat Geprek', deskripsi: 'Geprek + Nasi + Lalapan', harga: 20000, kategori: 'paket', warung: 'geprek-bu-rara', tersedia: true },
-];
+interface Product {
+  id: string;
+  nama: string;
+  deskripsi: string;
+  harga: number;
+  kategori: string;
+  warung: string;
+  foto: string | null;
+  tersedia: boolean;
+}
 
 export default function MenuPage() {
   const [selectedWarung, setSelectedWarung] = useState('all');
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredMenu = MOCK_MENU.filter(
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  async function fetchProducts() {
+    try {
+      const res = await fetch('/api/admin/products');
+      const data = await res.json();
+      if (data.success) {
+        setProducts(data.products.filter((p: Product) => p.tersedia));
+      }
+    } catch (error) {
+      console.error('Failed to fetch products:', error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const filteredMenu = products.filter(
     (item) => selectedWarung === 'all' || item.warung === selectedWarung
   );
 
   const handleAddToCart = (item: CartItem) => {
-    setCart((prev) => {
-      const existing = prev.find((c) => c.menuId === item.menuId && c.levelPedas === item.levelPedas);
-      if (existing) {
-        return prev.map((c) =>
-          c.menuId === item.menuId && c.levelPedas === item.levelPedas
-            ? { ...c, qty: c.qty + item.qty }
-            : c
-        );
-      }
-      return [...prev, item];
-    });
-
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('jasprek-cart');
       const cartData = saved ? JSON.parse(saved) : [];
@@ -59,15 +70,38 @@ export default function MenuPage() {
 
       <MenuFilter selectedWarung={selectedWarung} onWarungChange={setSelectedWarung} />
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredMenu.map((item) => (
-          <MenuCard
-            key={item.id}
-            {...item}
-            onAddToCart={handleAddToCart}
-          />
-        ))}
-      </div>
+      {loading ? (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 animate-pulse">
+              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2" />
+              <div className="h-3 bg-gray-200 rounded w-full mb-2" />
+              <div className="h-3 bg-gray-200 rounded w-1/2" />
+            </div>
+          ))}
+        </div>
+      ) : filteredMenu.length === 0 ? (
+        <div className="text-center py-12 text-gray-500">
+          <p className="text-lg">Belum ada menu tersedia</p>
+          <p className="text-sm mt-2">Tambah menu melalui admin panel</p>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredMenu.map((item) => (
+            <MenuCard
+              key={item.id}
+              id={item.id}
+              nama={item.nama}
+              deskripsi={item.deskripsi}
+              harga={item.harga}
+              kategori={item.kategori}
+              warung={item.warung}
+              foto={item.foto || undefined}
+              onAddToCart={handleAddToCart}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
