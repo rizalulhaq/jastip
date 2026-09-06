@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { CartItem, CustomerData } from '@/types';
 import { formatCurrency, calculateJasprekFee, generateOrderId } from '@/lib/pricing';
+import { useToast } from '@/components/ui/Toast';
 
 export default function CheckoutPage() {
   const router = useRouter();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const { showToast } = useToast();
   const [customerData, setCustomerData] = useState<CustomerData>({
     nama: '',
     noHP: '',
@@ -52,10 +54,10 @@ export default function CheckoutPage() {
         localStorage.setItem('jasprek-order-id', orderId);
         router.push(`/payment/${orderId}`);
       } else {
-        alert('Gagal membuat pesanan');
+        showToast('Gagal membuat pesanan', 'error');
       }
     } catch (error) {
-      alert('Terjadi kesalahan');
+      showToast('Terjadi kesalahan', 'error');
     } finally {
       setLoading(false);
     }

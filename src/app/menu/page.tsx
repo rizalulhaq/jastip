@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import MenuCard from '@/components/menu/MenuCard';
 import MenuFilter from '@/components/menu/MenuFilter';
+import { useToast } from '@/components/ui/Toast';
 import { CartItem } from '@/types';
 
 interface Product {
@@ -21,6 +22,7 @@ export default function MenuPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const { showToast } = useToast();
 
   useEffect(() => {
     const saved = localStorage.getItem('jasprek-cart');
@@ -67,7 +69,7 @@ export default function MenuPage() {
       }
       return [...prev, item];
     });
-    alert('Berhasil ditambahkan ke keranjang!');
+    showToast('Ditambahkan ke keranjang!');
   };
 
   return (

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import AdminGuard from '@/components/admin/AdminGuard';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import { useToast } from '@/components/ui/Toast';
 import { Order } from '@/types';
 import { formatCurrency } from '@/lib/pricing';
 
@@ -13,6 +14,7 @@ export default function AdminOrderDetailPage() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const { showToast } = useToast();
 
   useEffect(() => {
     fetchOrder();
@@ -44,9 +46,10 @@ export default function AdminOrderDetailPage() {
       const data = await res.json();
       if (data.success) {
         setOrder((prev) => prev ? { ...prev, status: newStatus as Order['status'] } : null);
+        showToast('Status berhasil diupdate');
       }
     } catch (error) {
-      alert('Gagal update status');
+      showToast('Gagal update status', 'error');
     } finally {
       setUpdating(false);
     }

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import AdminGuard from '@/components/admin/AdminGuard';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import { useToast } from '@/components/ui/Toast';
 import { formatCurrency } from '@/lib/pricing';
 
 interface Product {
@@ -24,6 +25,7 @@ export default function AdminProductsPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { showToast } = useToast();
   const [form, setForm] = useState({
     nama: '',
     deskripsi: '',
@@ -84,10 +86,11 @@ export default function AdminProductsPage() {
       const data = await res.json();
       if (data.success) {
         setShowForm(false);
+        showToast('Produk berhasil disimpan');
         fetchProducts();
       }
     } catch (error) {
-      alert('Gagal menyimpan produk');
+      showToast('Gagal menyimpan produk', 'error');
     }
   }
 
@@ -96,9 +99,12 @@ export default function AdminProductsPage() {
     try {
       const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
       const data = await res.json();
-      if (data.success) fetchProducts();
+      if (data.success) {
+        showToast('Produk berhasil dihapus');
+        fetchProducts();
+      }
     } catch (error) {
-      alert('Gagal menghapus produk');
+      showToast('Gagal menghapus produk', 'error');
     }
   }
 

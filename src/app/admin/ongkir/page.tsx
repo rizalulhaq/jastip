@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import AdminGuard from '@/components/admin/AdminGuard';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import { useToast } from '@/components/ui/Toast';
 import { formatCurrency } from '@/lib/pricing';
 
 interface Ongkir {
@@ -19,6 +20,7 @@ export default function AdminOngkirPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const { showToast } = useToast();
   const [form, setForm] = useState({
     nama: '',
     jarak_min: 0,
@@ -75,10 +77,11 @@ export default function AdminOngkirPage() {
       const data = await res.json();
       if (data.success) {
         setShowForm(false);
+        showToast('Ongkir berhasil disimpan');
         fetchOngkir();
       }
     } catch (error) {
-      alert('Gagal menyimpan ongkir');
+      showToast('Gagal menyimpan ongkir', 'error');
     }
   }
 
@@ -87,9 +90,12 @@ export default function AdminOngkirPage() {
     try {
       const res = await fetch(`/api/admin/ongkir/${id}`, { method: 'DELETE' });
       const data = await res.json();
-      if (data.success) fetchOngkir();
+      if (data.success) {
+        showToast('Ongkir berhasil dihapus');
+        fetchOngkir();
+      }
     } catch (error) {
-      alert('Gagal menghapus ongkir');
+      showToast('Gagal menghapus ongkir', 'error');
     }
   }
 
