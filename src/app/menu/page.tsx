@@ -58,17 +58,20 @@ export default function MenuPage() {
   );
 
   const handleAddToCart = (item: CartItem) => {
-    setCart((prev) => {
-      const existing = prev.find((c) => c.menuId === item.menuId && c.levelPedas === item.levelPedas);
-      if (existing) {
-        return prev.map((c) =>
-          c.menuId === item.menuId && c.levelPedas === item.levelPedas
-            ? { ...c, qty: c.qty + item.qty }
-            : c
-        );
-      }
-      return [...prev, item];
-    });
+    const current = JSON.parse(localStorage.getItem('jasprek-cart') || '[]');
+    const existing = current.find((c: CartItem) => c.menuId === item.menuId && c.levelPedas === item.levelPedas);
+    let newCart;
+    if (existing) {
+      newCart = current.map((c: CartItem) =>
+        c.menuId === item.menuId && c.levelPedas === item.levelPedas
+          ? { ...c, qty: c.qty + item.qty }
+          : c
+      );
+    } else {
+      newCart = [...current, item];
+    }
+    localStorage.setItem('jasprek-cart', JSON.stringify(newCart));
+    setCart(newCart);
     showToast('Ditambahkan ke keranjang!');
   };
 
