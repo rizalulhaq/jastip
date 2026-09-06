@@ -63,7 +63,6 @@ function initDb(db: Database.Database) {
     );
   `);
 
-  // Insert default ongkir if empty
   const count = db.prepare('SELECT COUNT(*) as count FROM ongkir').get() as { count: number };
   if (count.count === 0) {
     const insert = db.prepare('INSERT INTO ongkir (id, nama, jarak_min, jarak_max, biaya) VALUES (?, ?, ?, ?, ?)');

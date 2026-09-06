@@ -19,7 +19,19 @@ interface Product {
 export default function MenuPage() {
   const [selectedWarung, setSelectedWarung] = useState('all');
   const [products, setProducts] = useState<Product[]>([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('jasprek-cart');
+    if (saved) setCart(JSON.parse(saved));
+  }, []);
+
+  useEffect(() => {
+    if (cart.length > 0) {
+      localStorage.setItem('jasprek-cart', JSON.stringify(cart));
+    }
+  }, [cart]);
 
   useEffect(() => {
     fetchProducts();
@@ -44,23 +56,17 @@ export default function MenuPage() {
   );
 
   const handleAddToCart = (item: CartItem) => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('jasprek-cart');
-      const cartData = saved ? JSON.parse(saved) : [];
-      const existing = cartData.find((c: CartItem) => c.menuId === item.menuId && c.levelPedas === item.levelPedas);
-      let newCart;
+    setCart((prev) => {
+      const existing = prev.find((c) => c.menuId === item.menuId && c.levelPedas === item.levelPedas);
       if (existing) {
-        newCart = cartData.map((c: CartItem) =>
+        return prev.map((c) =>
           c.menuId === item.menuId && c.levelPedas === item.levelPedas
             ? { ...c, qty: c.qty + item.qty }
             : c
         );
-      } else {
-        newCart = [...cartData, item];
       }
-      localStorage.setItem('jasprek-cart', JSON.stringify(newCart));
-    }
-
+      return [...prev, item];
+    });
     alert('Berhasil ditambahkan ke keranjang!');
   };
 
