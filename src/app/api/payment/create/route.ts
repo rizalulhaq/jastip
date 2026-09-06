@@ -15,8 +15,8 @@ export async function POST(req: NextRequest) {
     const payment = await pakasir.createPayment('qris', orderId, amount.total);
 
     db.prepare(`
-      INSERT INTO orders (id, order_id, customer_name, customer_phone, customer_address, notes, items, subtotal, jasa_jasprek, ongkir, total, status, payment_status, payment_method, payment_number, warung)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO orders (id, order_id, customer_name, customer_phone, customer_address, notes, items, subtotal, jasa_jasprek, ongkir, total, total_payment, fee, status, payment_status, payment_method, payment_number, expired_at, warung)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       crypto.randomUUID(),
       orderId,
@@ -29,10 +29,13 @@ export async function POST(req: NextRequest) {
       amount.jasa,
       amount.ongkir,
       amount.total,
+      payment.total_payment,
+      payment.fee,
       'pending',
       'pending',
       'qris',
       payment.payment_number,
+      payment.expired_at,
       items[0]?.warung || 'geprek-bu-choy'
     );
 

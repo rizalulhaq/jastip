@@ -23,6 +23,8 @@ export default function CheckoutPage() {
   const totalGeprek = cart.reduce((sum, item) => sum + item.qty, 0);
   const jasa = calculateJasprekFee(totalGeprek);
   const total = subtotal + jasa;
+  const estimasiFee = Math.round(total * 0.01);
+  const estimasiBayar = total + estimasiFee;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,9 +149,13 @@ export default function CheckoutPage() {
               <span className="text-gray-600">Jasa Jasprek</span>
               <span>{formatCurrency(jasa)}</span>
             </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-500">Est. Fee QRIS (~1%)</span>
+              <span className="text-gray-500">~{formatCurrency(estimasiFee)}</span>
+            </div>
             <div className="flex justify-between font-bold text-lg pt-2 border-t">
-              <span>Total</span>
-              <span className="text-primary">{formatCurrency(total)}</span>
+              <span>Estimasi Bayar</span>
+              <span className="text-primary">~{formatCurrency(estimasiBayar)}</span>
             </div>
           </div>
 

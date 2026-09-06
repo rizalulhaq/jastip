@@ -18,9 +18,10 @@ export async function GET(
       success: true,
       orderId: order.order_id,
       status: order.payment_status,
-      totalPayment: order.total,
+      totalPayment: order.total_payment || order.total,
+      fee: order.fee || 0,
       qrString: order.payment_number,
-      expiredAt: null,
+      expiredAt: order.expired_at,
       order: { ...order, items: JSON.parse(order.items) },
     });
   } catch (error) {

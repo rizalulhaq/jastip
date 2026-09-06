@@ -9,6 +9,7 @@ export default function PaymentPage() {
   const router = useRouter();
   const [qrImage, setQrImage] = useState('');
   const [totalPayment, setTotalPayment] = useState(0);
+  const [fee, setFee] = useState(0);
   const [expiredAt, setExpiredAt] = useState<Date | null>(null);
   const [timeLeft, setTimeLeft] = useState('');
   const [loading, setLoading] = useState(true);
@@ -27,6 +28,7 @@ export default function PaymentPage() {
 
       if (data.success) {
         setTotalPayment(data.totalPayment);
+        setFee(data.fee || 0);
 
         if (data.qrString) {
           const qr = await QRCode.toDataURL(data.qrString, { width: 300, margin: 2 });
@@ -126,6 +128,11 @@ export default function PaymentPage() {
         <p className="text-primary font-bold text-xl">
           Rp {totalPayment.toLocaleString('id-ID')}
         </p>
+        {fee > 0 && (
+          <p className="text-xs text-gray-400 mt-1">
+            Termasuk fee QRIS Rp {fee.toLocaleString('id-ID')}
+          </p>
+        )}
         <p className="text-sm text-gray-500 mt-2">
           Scan QR Code di atas menggunakan aplikasi e-wallet atau mobile banking Anda
         </p>
