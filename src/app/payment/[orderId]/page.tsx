@@ -17,9 +17,23 @@ export default function PaymentPage() {
 
   useEffect(() => {
     fetchPaymentDetails();
-    const interval = setInterval(checkStatus, 5000);
+  }, [orderId]);
+
+  useEffect(() => {
+    if (!orderId) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/payment/${orderId}/status`);
+        const data = await res.json();
+        if (data.status === 'completed' || data.status === 'paid') {
+          router.push(`/nota/${orderId}`);
+        }
+      } catch (error) {
+        console.error('Status check failed:', error);
+      }
+    }, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [orderId, router]);
 
   async function fetchPaymentDetails() {
     try {
@@ -46,18 +60,6 @@ export default function PaymentPage() {
       setError('Gagal memuat pembayaran');
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function checkStatus() {
-    try {
-      const res = await fetch(`/api/payment/${orderId}/status`);
-      const data = await res.json();
-      if (data.status === 'completed' || data.status === 'paid') {
-        router.push(`/nota/${orderId}`);
-      }
-    } catch (error) {
-      console.error('Status check failed:', error);
     }
   }
 

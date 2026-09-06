@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       'pending',
       'qris',
       payment.payment_number,
-      payment.expired_at,
+      new Date(Date.now() + 10 * 60 * 1000).toISOString(),
       items[0]?.warung || 'geprek-bu-choy'
     );
 
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       qrString: payment.payment_number,
       totalPayment: payment.total_payment,
       fee: payment.fee,
-      expiredAt: payment.expired_at,
+      expiredAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
   } catch (error) {
     console.error('Payment creation error:', error);
