@@ -1,43 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import CartItem from '@/components/cart/CartItem';
-import { CartItem as CartItemType } from '@/types';
+import CartItemComponent from '@/components/cart/CartItem';
+import { useCart } from '@/contexts/CartContext';
 import { formatCurrency, calculateJasprekFee } from '@/lib/pricing';
 
 export default function CartPage() {
-  const [cart, setCart] = useState<CartItemType[]>([]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('jasprek-cart');
-    if (saved) setCart(JSON.parse(saved));
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('jasprek-cart', JSON.stringify(cart));
-  }, [cart]);
+  const { cart, updateQty, removeItem } = useCart();
 
   const subtotal = cart.reduce((sum, item) => sum + item.harga * item.qty, 0);
   const totalGeprek = cart.reduce((sum, item) => sum + item.qty, 0);
   const jasa = calculateJasprekFee(totalGeprek);
   const total = subtotal + jasa;
-
-  const handleUpdateQty = (menuId: string, levelPedas: number, qty: number) => {
-    setCart((prev) =>
-      prev.map((item) =>
-        item.menuId === menuId && item.levelPedas === levelPedas
-          ? { ...item, qty }
-          : item
-      )
-    );
-  };
-
-  const handleRemove = (menuId: string, levelPedas: number) => {
-    setCart((prev) =>
-      prev.filter((item) => !(item.menuId === menuId && item.levelPedas === levelPedas))
-    );
-  };
 
   if (cart.length === 0) {
     return (
@@ -61,11 +35,11 @@ export default function CartPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-4">
           {cart.map((item) => (
-            <CartItem
+            <CartItemComponent
               key={`${item.menuId}-${item.levelPedas}`}
               item={item}
-              onUpdateQty={handleUpdateQty}
-              onRemove={handleRemove}
+              onUpdateQty={updateQty}
+              onRemove={removeItem}
             />
           ))}
         </div>

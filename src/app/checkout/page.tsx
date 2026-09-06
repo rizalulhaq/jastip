@@ -1,28 +1,23 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CartItem, CustomerData } from '@/types';
+import { CustomerData } from '@/types';
 import { formatCurrency, calculateJasprekFee, generateOrderId } from '@/lib/pricing';
 import { useToast } from '@/components/ui/Toast';
+import { useCart } from '@/contexts/CartContext';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
+  const { cart, clearCart } = useCart();
   const [customerData, setCustomerData] = useState<CustomerData>({
     nama: '',
     noHP: '',
     alamat: '',
     catatan: '',
   });
-
-  useEffect(() => {
-    const saved = localStorage.getItem('jasprek-cart');
-    if (saved) setCart(JSON.parse(saved));
-    else router.push('/cart');
-  }, [router]);
 
   const subtotal = cart.reduce((sum, item) => sum + item.harga * item.qty, 0);
   const totalGeprek = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -50,8 +45,7 @@ export default function CheckoutPage() {
       const data = await res.json();
 
       if (data.success) {
-        localStorage.removeItem('jasprek-cart');
-        localStorage.setItem('jasprek-order-id', orderId);
+        clearCart();
         router.push(`/payment/${orderId}`);
       } else {
         showToast('Gagal membuat pesanan', 'error');
@@ -62,6 +56,21 @@ export default function CheckoutPage() {
       setLoading(false);
     }
   };
+
+  if (cart.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-16 text-center">
+        <h1 className="text-3xl font-bold mb-4">Keranjang Kosong</h1>
+        <p className="text-gray-600 mb-6">Tambahkan menu terlebih dahulu</p>
+        <button
+          onClick={() => router.push('/menu')}
+          className="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-dark transition"
+        >
+          Pilih Menu
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">

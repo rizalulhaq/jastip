@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import MenuCard from '@/components/menu/MenuCard';
 import MenuFilter from '@/components/menu/MenuFilter';
 import { useToast } from '@/components/ui/Toast';
-import { CartItem } from '@/types';
+import { useCart } from '@/contexts/CartContext';
 
 interface Product {
   id: string;
@@ -20,20 +20,9 @@ interface Product {
 export default function MenuPage() {
   const [selectedWarung, setSelectedWarung] = useState('all');
   const [products, setProducts] = useState<Product[]>([]);
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { showToast } = useToast();
-
-  useEffect(() => {
-    const saved = localStorage.getItem('jasprek-cart');
-    if (saved) setCart(JSON.parse(saved));
-  }, []);
-
-  useEffect(() => {
-    if (cart.length > 0) {
-      localStorage.setItem('jasprek-cart', JSON.stringify(cart));
-    }
-  }, [cart]);
+  const { addToCart } = useCart();
 
   useEffect(() => {
     fetchProducts();
@@ -57,21 +46,8 @@ export default function MenuPage() {
     (item) => selectedWarung === 'all' || item.warung === selectedWarung
   );
 
-  const handleAddToCart = (item: CartItem) => {
-    const current = JSON.parse(localStorage.getItem('jasprek-cart') || '[]');
-    const existing = current.find((c: CartItem) => c.menuId === item.menuId && c.levelPedas === item.levelPedas);
-    let newCart;
-    if (existing) {
-      newCart = current.map((c: CartItem) =>
-        c.menuId === item.menuId && c.levelPedas === item.levelPedas
-          ? { ...c, qty: c.qty + item.qty }
-          : c
-      );
-    } else {
-      newCart = [...current, item];
-    }
-    localStorage.setItem('jasprek-cart', JSON.stringify(newCart));
-    setCart(newCart);
+  const handleAddToCart = (item: { menuId: string; nama: string; harga: number; qty: number; levelPedas: number; catatan?: string; warung: string }) => {
+    addToCart(item);
     showToast('Ditambahkan ke keranjang!');
   };
 
