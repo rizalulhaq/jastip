@@ -1,26 +1,31 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-primary: #E63946;
+  --color-primary-dark: #B82C38;
+  --color-primary-light: #FF5A6E;
+  --color-secondary: #1A1A1A;
+  --color-secondary-light: #2D2D2D;
+  --color-accent: #FFD60A;
+  --color-accent-dark: #E0BC09;
+  --color-status-pending: #6B7280;
+  --color-status-diterima: #3B82F6;
+  --color-status-dimasak: #F59E0B;
+  --color-status-diantar: #8B5CF6;
+  --color-status-selesai: #06A77D;
+  --color-status-dibatalkan: #DC2626;
+  --font-heading: 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Inter', sans-serif;
+  background: #FAFAFA;
+  color: #1A1A1A;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', sans-serif;
 }
