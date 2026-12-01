@@ -29,13 +29,13 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Copy DB & gateway
-COPY --chown=nextjs:nodejs jasprek.db ./jasprek.db
-COPY --chown=nextjs:nodejs gopay-gateway ./gopay-gateway
+# gopay-gateway akan di-clone saat runtime (entrypoint.sh)
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 USER nextjs
 
 EXPOSE 3000
 EXPOSE 3001
 
-CMD ["sh", "-c", "cd /app/gopay-gateway && node server.js & cd /app && node server.js"]
+ENTRYPOINT ["/entrypoint.sh"]
