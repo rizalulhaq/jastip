@@ -1,12 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, connection } from 'next/server';
 import { getDb } from '@/lib/db';
 
 export async function GET() {
+  await connection();
   try {
     const db = getDb();
     const warung = db.prepare('SELECT * FROM warung ORDER BY created_at DESC').all();
     return NextResponse.json({ success: true, warung });
   } catch (error) {
+    console.error('Get admin warung error:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch warung' }, { status: 500 });
   }
 }
@@ -23,6 +25,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error('Create warung error:', error);
     return NextResponse.json({ success: false, error: 'Failed to create warung' }, { status: 500 });
   }
 }

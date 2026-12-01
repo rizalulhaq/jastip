@@ -36,6 +36,12 @@ yarn-error.log*
 # database
 *.db
 
+# gopay gateway (self-hosted + sesi login GoPay, jangan di-commit)
+/gopay-gateway/
+
+# uploads
+/public/uploads/products/*
+
 # vercel
 .vercel
 

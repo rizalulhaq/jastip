@@ -1,5 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
+
+/* Dark mode dengan class strategy — padanan Tailwind v4 dari `darkMode: 'class'`.
+   Variant `dark:*` aktif saat <html> memiliki class `dark`
+   (dipasang oleh ThemeProvider + inline script anti-FOUC di layout). */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-primary: #E63946;
@@ -15,19 +20,68 @@
   --color-status-diantar: #8B5CF6;
   --color-status-selesai: #06A77D;
   --color-status-dibatalkan: #DC2626;
-  --font-heading: 'Poppins', sans-serif;
+  --font-display: 'Archivo', 'Poppins', sans-serif;
+  --font-heading: 'Archivo', 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  background: #FAFAFA;
-  color: #1A1A1A;
+/* Base styles dalam @layer base agar utility `dark:*` di <body>
+   (mis. dark:bg-gray-950) bisa menimpanya — utilities > base. */
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #FAFAFA;
+    color: #1A1A1A;
+  }
+
+  /* Dark mode: palet hangat-netral (bukan invert murni) supaya elegan.
+     Latar #0C0C0E, teks #EDEDEF, aksen merah/kuning tetap kontras. */
+  html.dark body {
+    background: #0c0c0e;
+    color: #ededef;
+  }
+
+  /* Kontrol native (scrollbar, input) ikut mode gelap */
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Scrollbar tipis konsisten */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(26, 26, 26, 0.25);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(230, 57, 70, 0.55);
+    background-clip: content-box;
+  }
+  html.dark ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    background-clip: content-box;
+  }
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(230, 57, 70, 0.6);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Seleksi teks ikut aksen */
+  ::selection {
+    background: rgba(230, 57, 70, 0.25);
+  }
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Archivo', 'Poppins', sans-serif;
 }
 
 @keyframes slide-in {
@@ -43,4 +97,416 @@ h1, h2, h3, h4, h5, h6 {
 
 .animate-slide-in {
   animation: slide-in 0.3s ease-out;
+}
+
+/* ============================================================
+   SISTEM DESAIN EDITORIAL (gaya Lexington)
+   Dipakai seluruh halaman publik & admin — jangan diubah sembarangan.
+   ============================================================ */
+
+@layer components {
+  /* Label kecil huruf kapital + tracking lebar (mis. "MENU • PILIHAN MINGGU INI") */
+  .eyebrow {
+    font-family: 'Inter', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  /* Judul display besar huruf kapital, tracking rapat, leading rapat */
+  .display-xl {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    line-height: 0.88;
+  }
+
+  .display-lg {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+
+  /* Judul seksi sedang: kapital, tebal, rapat */
+  .title-lg {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
+  /* Garis pemisah tipis ala editorial */
+  .hairline {
+    border-top: 1px solid rgba(26, 26, 26, 0.14);
+  }
+  :where(.dark) .hairline {
+    border-top-color: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Tombol utama: solid, kapital, tracking lebar */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s;
+    cursor: pointer;
+  }
+
+  .btn-solid {
+    background: #1a1a1a;
+    color: #fff;
+  }
+  .btn-solid:hover {
+    background: #e63946;
+  }
+  :where(.dark) .btn-solid {
+    background: #fff;
+    color: #1a1a1a;
+  }
+  :where(.dark) .btn-solid:hover {
+    background: #e63946;
+    color: #fff;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #1a1a1a;
+    border: 1px solid rgba(26, 26, 26, 0.35);
+  }
+  .btn-outline:hover {
+    border-color: #e63946;
+    color: #e63946;
+  }
+  :where(.dark) .btn-outline {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  :where(.dark) .btn-outline:hover {
+    border-color: #e63946;
+    color: #e63946;
+  }
+
+  .btn-primary {
+    background: #e63946;
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: #b82c38;
+  }
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Band teks berjalan (marquee) dengan pemisah • */
+  .marquee {
+    overflow: hidden;
+    white-space: nowrap;
+    width: 100%;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee-scroll 28s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   POLESAN ELEGAN — animasi scroll, micro-interaction, tekstur
+   ============================================================ */
+
+/* --- Reveal saat scroll (dipakai komponen <Reveal>) --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+
+/* --- Transisi halaman (template.tsx) --- */
+.page-enter {
+  animation: page-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Micro-interaction tombol --- */
+.btn {
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    opacity 0.25s,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+/* Panah otomatis di tombol yang punya kelas .btn-arrow */
+.btn-arrow::after {
+  content: '→';
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  font-style: normal;
+}
+.btn-arrow:hover::after {
+  transform: translateX(5px);
+}
+
+/* --- Link nav: garis bawah tumbuh dari kiri --- */
+.nav-link {
+  position: relative;
+  display: inline-block;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link:hover::after,
+.nav-link[data-active='true']::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* --- Kartu: angkat halus saat hover --- */
+.card-lift {
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s,
+    border-color 0.4s;
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+}
+
+/* --- Nomor indeks besar ala majalah (outline) --- */
+.index-num {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(26, 26, 26, 0.22);
+  user-select: none;
+}
+:where(.dark) .index-num {
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Tekstur grain halus di seluruh halaman --- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --- Skeleton loading gaya editorial (shimmer) --- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(26, 26, 26, 0.07);
+}
+:where(.dark) .skeleton {
+  background: rgba(255, 255, 255, 0.09);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s infinite;
+}
+:where(.dark) .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+}
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* --- Navbar menyusut/beri garis saat scroll (diterapkan via data-scrolled) --- */
+.site-nav {
+  transition:
+    background-color 0.35s,
+    box-shadow 0.35s,
+    border-color 0.35s;
+}
+.site-nav[data-scrolled='true'] {
+  box-shadow: 0 1px 0 rgba(26, 26, 26, 0.1);
+  backdrop-filter: blur(12px);
+  background-color: rgba(250, 250, 250, 0.88);
+}
+:where(.dark) .site-nav[data-scrolled='true'] {
+  background-color: rgba(10, 10, 10, 0.88);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* --- Panel mobile menu: slide + fade --- */
+.mobile-panel {
+  transform-origin: top;
+  animation: mobile-panel-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes mobile-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scaleY(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mobile-panel .nav-link {
+  animation: mobile-item-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.mobile-panel .nav-link:nth-child(1) { animation-delay: 0.05s; }
+.mobile-panel .nav-link:nth-child(2) { animation-delay: 0.1s; }
+.mobile-panel .nav-link:nth-child(3) { animation-delay: 0.15s; }
+.mobile-panel .nav-link:nth-child(4) { animation-delay: 0.2s; }
+.mobile-panel .nav-link:nth-child(5) { animation-delay: 0.25s; }
+@keyframes mobile-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .page-enter,
+  .mobile-panel,
+  .mobile-panel .nav-link,
+  .skeleton::after {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+
+/* Print Styles - Cetak Nota */
+@media print {
+  body {
+    background: white !important;
+  }
+
+  nav,
+  footer,
+  .no-print,
+  .print-hidden {
+    display: none !important;
+  }
+
+  .nota-printable {
+    background: white !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    max-width: 100% !important;
+  }
+
+  .nota-printable * {
+    color: black !important;
+  }
+
+  .nota-printable .text-primary {
+    color: #E63946 !important;
+  }
+
+  .nota-printable .bg-primary {
+    background-color: #E63946 !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }

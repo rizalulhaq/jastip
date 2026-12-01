@@ -15,7 +15,8 @@ export default function AdminLoginPage() {
     setLoading(true);
     setError('');
 
-    if (username === 'admin' && password === 'jasprek123') {
+    const savedPassword = localStorage.getItem('admin-password') || 'admin';
+    if (username === 'admin' && password === savedPassword) {
       localStorage.setItem('admin-token', 'authenticated');
       router.push('/admin');
     } else {
@@ -25,48 +26,65 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white p-8 rounded-lg shadow-sm border border-gray-100 w-full max-w-md">
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-primary">JASPREK</h1>
-          <p className="text-gray-500">Admin Dashboard</p>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4 py-12">
+      <div className="w-full max-w-md">
+        {/* Header editorial */}
+        <div className="text-center mb-10">
+          <p className="eyebrow text-primary mb-4">Panel Admin</p>
+          <h1 className="display-xl text-5xl sm:text-6xl text-secondary dark:text-white">JASPREK</h1>
+          <div className="hairline mt-8" />
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">
+          <div
+            role="alert"
+            className="border border-status-dibatalkan/40 bg-status-dibatalkan/10 text-status-dibatalkan dark:text-primary-light px-4 py-3 mb-6 text-sm"
+          >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+            <label htmlFor="username" className="eyebrow block text-gray-500 dark:text-gray-400 mb-2">
+              Username
+            </label>
             <input
+              id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full p-3 border rounded-lg"
+              className="w-full min-h-11 px-0 py-2.5 bg-transparent border-b-2 border-secondary/25 dark:border-white/25 text-secondary dark:text-white focus:border-primary focus:outline-none transition-colors"
               required
+              autoComplete="username"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <label htmlFor="password" className="eyebrow block text-gray-500 dark:text-gray-400 mb-2">
+              Password
+            </label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 border rounded-lg"
+              className="w-full min-h-11 px-0 py-2.5 bg-transparent border-b-2 border-secondary/25 dark:border-white/25 text-secondary dark:text-white focus:border-primary focus:outline-none transition-colors"
               required
+              autoComplete="current-password"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary-dark transition disabled:opacity-50"
+            className="btn btn-solid w-full min-h-11 disabled:opacity-50"
           >
             {loading ? 'Masuk...' : 'Masuk'}
           </button>
         </form>
+
+        <p className="eyebrow text-[0.6rem] text-gray-400 dark:text-gray-500 text-center mt-10">
+          Jasa titip geprek &middot; Admin
+        </p>
       </div>
     </div>
   );

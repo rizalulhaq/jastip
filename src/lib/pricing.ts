@@ -43,3 +43,27 @@ export function generateOrderId(): string {
   const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
   return `JSP-${date}-${time.slice(0, 4)}${random}`;
 }
+
+/**
+ * Hitung estimasi waktu pengiriman dalam menit
+ * Base: 15 menit + 5 menit per km jarak
+ * @returns { min: number, max: number } rentang estimasi dalam menit
+ */
+export function calculateEstimatedDelivery(jarakKm: number): { min: number; max: number } {
+  const baseMinutes = 15;
+  const perKmMinutes = 5;
+  const bufferMinutes = 5; // buffer untuk variasi
+
+  const estimatedBase = baseMinutes + Math.ceil(jarakKm * perKmMinutes);
+  const min = Math.max(estimatedBase - bufferMinutes, 10);
+  const max = estimatedBase + bufferMinutes;
+
+  return { min, max };
+}
+
+/**
+ * Format estimasi waktu ke string yang mudah dibaca
+ */
+export function formatEstimateTime(min: number, max: number): string {
+  return `${min}-${max} menit`;
+}

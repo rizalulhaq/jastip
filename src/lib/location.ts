@@ -33,10 +33,10 @@ export async function reverseGeocode(lat: number, lon: number): Promise<string> 
 }
 
 // Lokasi base warung (UPN Veteran Jawa Timur area)
-// Default: Kampus UPN Jl. Raya Sukolilo, Surabaya
+// Kampus UPN Jl. Raya Rungkut Madya, Gunung Anyar, Surabaya
 export const BASE_LOCATION = {
-  lat: -7.2891,
-  lon: 112.7905,
+  lat: -7.3336,
+  lon: 112.7886,
   name: 'UPN Veteran Jawa Timur',
 };
 

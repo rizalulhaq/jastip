@@ -48,9 +48,21 @@ export interface Order {
   payment_method: string;
   payment_number?: string;
   warung?: string;
+  admin_notes?: string;
+  estimated_minutes?: number;
+  voucher_kode?: string | null;
+  diskon?: number;
   created_at: string;
   updated_at: string;
   paid_at?: string;
+}
+
+export interface ActivityLog {
+  id: number;
+  action: string;
+  description: string;
+  admin_user: string;
+  created_at: string;
 }
 
 export interface CustomerData {
@@ -60,4 +72,14 @@ export interface CustomerData {
   catatan?: string;
   latitude?: number | null;
   longitude?: number | null;
+}
+
+export interface Review {
+  id: string;
+  order_id: string;
+  rating: number;
+  comment?: string;
+  customer_name: string;
+  customer_phone: string;
+  created_at: string;
 }

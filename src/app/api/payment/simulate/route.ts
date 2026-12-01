@@ -1,11 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { Pakasir } from 'pakasir-sdk';
-
-const pakasir = new Pakasir({
-  slug: 'pesenanmu',
-  apikey: process.env.PAKASIR_API_KEY || 'KTCwijRNATgzdPiNmPJnrIWCP0LCSbMA',
-});
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,14 +11,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Order not found' });
     }
 
-    // Simulasi pembayaran di Pakasir
-    try {
-      await pakasir.simulationPayment(orderId, order.total_payment || order.total);
-    } catch (e) {
-      // Kalau gagal di Pakasir, tetap update DB
-    }
-
-    // Update DB
+    // Update DB langsung (untuk testing local)
     db.prepare("UPDATE orders SET payment_status = 'paid', status = 'diterima', paid_at = datetime('now'), updated_at = datetime('now') WHERE order_id = ?")
       .run(orderId);
 

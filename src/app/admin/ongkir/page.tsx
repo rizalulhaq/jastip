@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import AdminGuard from '@/components/admin/AdminGuard';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import Reveal from '@/components/ui/Reveal';
+import Skeleton from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { formatCurrency } from '@/lib/pricing';
 
@@ -101,84 +103,91 @@ export default function AdminOngkirPage() {
 
   return (
     <AdminGuard>
-      <div className="flex min-h-screen">
+      <div className="flex flex-col md:flex-row min-h-screen">
         <AdminSidebar />
-        <main className="flex-1 p-8 bg-gray-50">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="text-3xl font-bold">Kelola Ongkir</h1>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-gray-950 min-w-0">
+          <Reveal className="flex flex-wrap items-end justify-between gap-3 mb-6">
+            <div>
+              <p className="eyebrow text-primary mb-3">Biaya Pengiriman</p>
+              <h1 className="display-lg text-3xl sm:text-4xl text-secondary dark:text-white">Kelola Ongkir</h1>
+            </div>
             <button
               onClick={() => openForm()}
-              className="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-dark transition"
+              className="btn btn-primary btn-arrow min-h-11 inline-flex items-center gap-2"
             >
-              + Tambah Ongkir
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Tambah Ongkir
             </button>
-          </div>
+          </Reveal>
+          <div className="hairline mb-6" />
 
           {/* Modal Form */}
           {showForm && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-              <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                <h2 className="text-xl font-bold mb-4">{editingId ? 'Edit Ongkir' : 'Tambah Ongkir'}</h2>
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="page-enter bg-white dark:bg-gray-900 border border-black/10 dark:border-white/10 rounded-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+                <div className="hairline pt-4 mb-5">
+                  <h2 className="title-lg text-lg text-secondary dark:text-white">
+                    {editingId ? 'Edit Ongkir' : 'Tambah Ongkir'}
+                  </h2>
+                </div>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium mb-1">Nama Zona</label>
+                    <label className="eyebrow block text-gray-500 dark:text-gray-400 mb-2">Nama Zona</label>
                     <input
                       type="text"
                       required
                       value={form.nama}
                       onChange={(e) => setForm({ ...form, nama: e.target.value })}
-                      className="w-full p-2 border rounded-lg"
+                      className="w-full min-h-11 px-0 py-2.5 bg-transparent border-b-2 border-secondary/25 dark:border-white/25 text-secondary dark:text-white focus:border-primary focus:outline-none transition-colors"
                       placeholder="Contoh: Dalam 3 km"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium mb-1">Jarak Min (km)</label>
+                      <label className="eyebrow block text-gray-500 dark:text-gray-400 mb-2">Jarak Min (km)</label>
                       <input
                         type="number"
                         required
                         value={form.jarak_min}
                         onChange={(e) => setForm({ ...form, jarak_min: Number(e.target.value) })}
-                        className="w-full p-2 border rounded-lg"
+                        className="w-full min-h-11 px-0 py-2.5 bg-transparent border-b-2 border-secondary/25 dark:border-white/25 text-secondary dark:text-white focus:border-primary focus:outline-none transition-colors"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-1">Jarak Max (km)</label>
+                      <label className="eyebrow block text-gray-500 dark:text-gray-400 mb-2">Jarak Max (km)</label>
                       <input
                         type="number"
                         required
                         value={form.jarak_max}
                         onChange={(e) => setForm({ ...form, jarak_max: Number(e.target.value) })}
-                        className="w-full p-2 border rounded-lg"
+                        className="w-full min-h-11 px-0 py-2.5 bg-transparent border-b-2 border-secondary/25 dark:border-white/25 text-secondary dark:text-white focus:border-primary focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-1">Biaya (Rp)</label>
+                    <label className="eyebrow block text-gray-500 dark:text-gray-400 mb-2">Biaya (Rp)</label>
                     <input
                       type="number"
                       required
                       value={form.biaya}
                       onChange={(e) => setForm({ ...form, biaya: Number(e.target.value) })}
-                      className="w-full p-2 border rounded-lg"
+                      className="w-full min-h-11 px-0 py-2.5 bg-transparent border-b-2 border-secondary/25 dark:border-white/25 text-secondary dark:text-white focus:border-primary focus:outline-none transition-colors"
                     />
                   </div>
-                  <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-2 min-h-11 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.aktif}
                       onChange={(e) => setForm({ ...form, aktif: e.target.checked })}
-                      className="w-4 h-4"
+                      className="w-4 h-4 accent-primary"
                     />
-                    <label className="text-sm font-medium">Aktif</label>
-                  </div>
+                    <span className="text-sm font-medium text-secondary dark:text-white">Aktif</span>
+                  </label>
                   <div className="flex gap-2 pt-2">
-                    <button type="submit" className="flex-1 bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-dark">
-                      Simpan
-                    </button>
-                    <button type="button" onClick={() => setShowForm(false)} className="flex-1 bg-gray-200 py-2 rounded-lg font-medium hover:bg-gray-300">
-                      Batal
-                    </button>
+                    <button type="submit" className="btn btn-primary flex-1 min-h-11">Simpan</button>
+                    <button type="button" onClick={() => setShowForm(false)} className="btn btn-outline flex-1 min-h-11">Batal</button>
                   </div>
                 </form>
               </div>
@@ -186,48 +195,56 @@ export default function AdminOngkirPage() {
           )}
 
           {/* Tabel Ongkir */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Nama Zona</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Jarak</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Biaya</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Status</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {loading ? (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-gray-500">Memuat data...</td>
+          <div className="bg-white dark:bg-gray-900 border border-black/10 dark:border-white/10 rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px]">
+                <thead>
+                  <tr className="border-b border-black/10 dark:border-white/10">
+                    <th className="eyebrow px-4 py-3.5 text-left text-gray-500 dark:text-gray-400">Nama Zona</th>
+                    <th className="eyebrow px-4 py-3.5 text-left text-gray-500 dark:text-gray-400">Jarak</th>
+                    <th className="eyebrow px-4 py-3.5 text-left text-gray-500 dark:text-gray-400">Biaya</th>
+                    <th className="eyebrow px-4 py-3.5 text-left text-gray-500 dark:text-gray-400">Status</th>
+                    <th className="eyebrow px-4 py-3.5 text-left text-gray-500 dark:text-gray-400">Aksi</th>
                   </tr>
-                ) : ongkirList.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-gray-500">Belum ada data ongkir</td>
-                  </tr>
-                ) : (
-                  ongkirList.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium">{item.nama}</td>
-                      <td className="px-4 py-3">{item.jarak_min} - {item.jarak_max} km</td>
-                      <td className="px-4 py-3">{item.biaya === 0 ? 'GRATIS' : formatCurrency(item.biaya)}</td>
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${item.aktif ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                          {item.aktif ? 'Aktif' : 'Nonaktif'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-2">
-                          <button onClick={() => openForm(item)} className="text-blue-600 hover:underline text-sm">Edit</button>
-                          <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:underline text-sm">Hapus</button>
-                        </div>
-                      </td>
+                </thead>
+                <tbody className="divide-y divide-black/5 dark:divide-white/10">
+                  {loading ? (
+                    [...Array(6)].map((_, i) => (
+                      <tr key={`skeleton-${i}`}>
+                        <td className="px-4 py-3"><Skeleton className="h-4 w-36" /></td>
+                        <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
+                        <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
+                        <td className="px-4 py-3"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                        <td className="px-4 py-3"><Skeleton className="h-9 w-28" /></td>
+                      </tr>
+                    ))
+                  ) : ongkirList.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Belum ada data ongkir</td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    ongkirList.map((item) => (
+                      <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                        <td className="px-4 py-3 font-medium text-secondary dark:text-white">{item.nama}</td>
+                        <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{item.jarak_min} - {item.jarak_max} km</td>
+                        <td className="px-4 py-3 font-medium text-secondary dark:text-white">{item.biaya === 0 ? 'GRATIS' : formatCurrency(item.biaya)}</td>
+                        <td className="px-4 py-3">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[0.6rem] font-bold uppercase tracking-[0.12em] ${item.aktif ? 'bg-status-selesai/10 text-status-selesai' : 'bg-status-dibatalkan/10 text-status-dibatalkan'}`}>
+                            {item.aktif ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-2">
+                            <button onClick={() => openForm(item)} className="btn btn-outline min-h-11 px-3 text-[0.6rem]">Edit</button>
+                            <button onClick={() => handleDelete(item.id)} className="btn btn-outline min-h-11 px-3 text-[0.6rem] text-status-dibatalkan border-status-dibatalkan/40 hover:border-status-dibatalkan">Hapus</button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </main>
       </div>

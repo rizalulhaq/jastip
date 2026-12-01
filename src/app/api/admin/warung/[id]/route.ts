@@ -17,6 +17,7 @@ export async function PUT(
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error('Update warung error:', error);
     return NextResponse.json({ success: false, error: 'Failed to update warung' }, { status: 500 });
   }
 }
@@ -31,6 +32,7 @@ export async function DELETE(
     db.prepare('DELETE FROM warung WHERE id = ?').run(id);
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error('Delete warung error:', error);
     return NextResponse.json({ success: false, error: 'Failed to delete warung' }, { status: 500 });
   }
 }
